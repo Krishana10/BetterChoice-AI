@@ -1,6 +1,7 @@
 package com.betterchoice.module.auth.service;
 
 import com.betterchoice.core.exception.BusinessException;
+import com.betterchoice.core.security.CurrentUser;
 import com.betterchoice.core.security.JwtProvider;
 import com.betterchoice.module.auth.dto.request.LoginRequest;
 import com.betterchoice.module.auth.dto.request.RegisterRequest;
@@ -82,6 +83,14 @@ public class AuthServiceImpl implements AuthService {
                 jwtProvider.getAccessTokenExpirySeconds(),
                 toUserResponse(user)
         );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserResponse currentUser() {
+        User user = userRepository.findById(CurrentUser.id())
+                .orElseThrow(() -> new BusinessException("NOT_FOUND", "User not found", HttpStatus.NOT_FOUND));
+        return toUserResponse(user);
     }
 
     @Override

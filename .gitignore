@@ -1,5 +1,8 @@
 # Dependencies
 node_modules/
+.expo/
+mobile/android/
+mobile/ios/
 frontend/dist/
 backend/target/
 

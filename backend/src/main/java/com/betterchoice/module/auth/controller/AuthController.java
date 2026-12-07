@@ -5,6 +5,7 @@ import com.betterchoice.module.auth.dto.request.LoginRequest;
 import com.betterchoice.module.auth.dto.request.RegisterRequest;
 import com.betterchoice.module.auth.dto.response.AuthResponse;
 import com.betterchoice.module.auth.service.AuthService;
+import com.betterchoice.module.user.dto.response.UserResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -32,6 +33,11 @@ public class AuthController {
     @PostMapping("/refresh")
     public ResponseEntity<ApiResponse<AuthResponse>> refresh(@RequestBody RefreshTokenRequest request) {
         return ResponseEntity.ok(ApiResponse.ok(authService.refreshToken(request.refreshToken())));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse<UserResponse>> me() {
+        return ResponseEntity.ok(ApiResponse.ok(authService.currentUser()));
     }
 
     @PostMapping("/logout")

@@ -1,8 +1,12 @@
--- BetterChoice AI — Initial Schema (Flyway)
--- See database/migrations/V1__initial_schema.sql for canonical copy
+-- BetterChoice AI — Initial Schema
+-- PostgreSQL 16+
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 CREATE EXTENSION IF NOT EXISTS "pg_trgm";
+
+-- ============================================================
+-- USERS & AUTH
+-- ============================================================
 
 CREATE TABLE users (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -39,6 +43,10 @@ CREATE TABLE user_preferences (
     created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- ============================================================
+-- CATALOG
+-- ============================================================
 
 CREATE TABLE categories (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -96,6 +104,10 @@ CREATE TABLE product_sources (
 
 CREATE INDEX idx_product_sources_platform ON product_sources(platform, external_id);
 
+-- ============================================================
+-- COMPARISONS
+-- ============================================================
+
 CREATE TABLE comparisons (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id         UUID NOT NULL REFERENCES users(id),
@@ -137,6 +149,10 @@ CREATE TABLE saved_comparisons (
     UNIQUE (user_id, comparison_id)
 );
 
+-- ============================================================
+-- REVIEWS
+-- ============================================================
+
 CREATE TABLE reviews (
     id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     product_id          UUID NOT NULL REFERENCES products(id),
@@ -154,6 +170,10 @@ CREATE TABLE reviews (
 );
 
 CREATE INDEX idx_reviews_product ON reviews(product_id);
+
+-- ============================================================
+-- ANALYTICS & TRACKING
+-- ============================================================
 
 CREATE TABLE search_queries (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -175,6 +195,11 @@ CREATE TABLE price_history (
 );
 
 CREATE INDEX idx_price_history_product_date ON price_history(product_id, recorded_at DESC);
+
+-- ============================================================
+-- SEED: Default admin (change password immediately)
+-- Password: Admin@123 (BCrypt strength 12 — replace in prod)
+-- ============================================================
 
 INSERT INTO categories (name, slug, type, icon, sort_order) VALUES
     ('Electronics', 'electronics', 'PRODUCT', 'cpu', 1),
